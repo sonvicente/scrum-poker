@@ -1,6 +1,8 @@
 import { z } from 'zod';
 
-export const nameSchema = z.string().trim().min(1).max(30);
+export const MAX_NAME_LENGTH = 30;
+
+export const nameSchema = z.string().trim().min(1).max(MAX_NAME_LENGTH);
 
 export const createPayloadSchema = z.object({
   clientId: z.string().min(1).max(64),
