@@ -89,7 +89,7 @@ describe('socket.io gateway', () => {
     a.socket.emit('vote:cast', { card: '13' });
     await until(() => last(b).participants.find((p) => p.name === 'Ana')?.hasVoted === true, 'A voted');
     expect(b.frames.join('')).not.toMatch(/"vote":"13"/);
-    expect(b.frames.join('')).not.toContain('13');
+    expect(b.frames.join('')).not.toMatch(/"myVote":"13"/);
     expect(last(a).myVote).toBe('13');
 
     a.socket.emit('vote:reveal');
@@ -193,7 +193,7 @@ describe('socket.io gateway', () => {
       expect(await join(attacker, code, id, `Impostor${i}`)).toEqual({ ok: true, data: null });
       await until(() => last(attacker) !== undefined, 'attacker state');
       expect(last(attacker).myVote).toBeNull();
-      expect(attacker.frames.join('')).not.toContain('13');
+      expect(attacker.frames.join('')).not.toMatch(/"(my)?[vV]ote":"13"/);
     }
     expect(last(a).myVote).toBe('13');
   });

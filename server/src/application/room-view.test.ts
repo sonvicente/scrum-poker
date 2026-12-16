@@ -29,7 +29,11 @@ describe('buildRoomView', () => {
   it('before reveal: myVote is the viewer own card, others never appear anywhere in the object', () => {
     const view = buildRoomView(roomWithVotes({ a: '8', b: '13' }), 'a');
     expect(view.myVote).toBe('8');
-    expect(JSON.stringify(view)).not.toContain('13');
+    // Structural check: public ids are random hex and may contain "13" by chance, so
+    // searching for the bare substring would be flaky.
+    const json = JSON.stringify(view);
+    expect(json).not.toMatch(/"vote":"13"/);
+    expect(json).not.toMatch(/"myVote":"13"/);
   });
 
   it('even the own vote is not duplicated into the participant entry before reveal', () => {
