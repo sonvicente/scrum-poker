@@ -20,7 +20,7 @@ export function ParticipantList({
         <CardTitle>Participantes ({participants.length})</CardTitle>
       </CardHeader>
       <CardContent>
-        <ul className="flex flex-col gap-2">
+        <ul aria-label="Participantes" className="flex flex-col gap-2">
           {participants.map((p) => (
             <li
               key={p.clientId}
