@@ -1,4 +1,4 @@
-import { nameSchema, type Card, type ErrorCode } from '@scrum-poker/shared';
+import { isCard, nameSchema, type Card, type ErrorCode } from '@scrum-poker/shared';
 
 export type Participant = {
   clientId: string;
@@ -19,6 +19,8 @@ export type DomainResult<T> = { ok: true; value: T } | { ok: false; error: Error
 
 export const MAX_NAME = 30;
 export const MAX_PARTICIPANTS = 20;
+export const GRACE_MS = 120_000;
+export const ROOM_TTL_MS = 7_200_000;
 
 export function hasConnected(room: Room): boolean {
   return room.participants.some((p) => p.connected);
@@ -76,4 +78,38 @@ export function markDisconnected(room: Room, clientId: string, now: number): Roo
 export function leave(room: Room, clientId: string, now: number): Room {
   const participants = room.participants.filter((p) => p.clientId !== clientId);
   return withEmptiness({ ...room, participants }, now);
+}
+
+// Check order is pinned by tests: membership, then lock, then card validity.
+export function castVote(
+  room: Room,
+  clientId: string,
+  card: unknown,
+  _now: number,
+): DomainResult<Room> {
+  if (!room.participants.some((p) => p.clientId === clientId)) return { ok: false, error: 'NOT_IN_ROOM' };
+  if (room.revealed) return { ok: false, error: 'VOTES_LOCKED' };
+  if (!isCard(card)) return { ok: false, error: 'INVALID_CARD' };
+  const participants = room.participants.map((p) => (p.clientId === clientId ? { ...p, vote: card } : p));
+  return { ok: true, value: { ...room, participants } };
+}
+
+export function reveal(room: Room): Room {
+  return { ...room, revealed: true };
+}
+
+export function reset(room: Room): Room {
+  return { ...room, revealed: false, participants: room.participants.map((p) => ({ ...p, vote: null })) };
+}
+
+export function removeExpiredParticipants(room: Room, now: number): Room {
+  const participants = room.participants.filter(
+    (p) => p.connected || p.disconnectedAt === null || now - p.disconnectedAt < GRACE_MS,
+  );
+  if (participants.length === room.participants.length) return room;
+  return withEmptiness({ ...room, participants }, now);
+}
+
+export function isRoomExpired(room: Room, now: number): boolean {
+  return room.emptySince !== null && now - room.emptySince >= ROOM_TTL_MS;
 }

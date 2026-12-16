@@ -1,11 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import {
+  castVote,
   createRoom,
+  GRACE_MS,
   hasConnected,
+  isRoomExpired,
   join,
   leave,
   markDisconnected,
   MAX_PARTICIPANTS,
+  removeExpiredParticipants,
+  reset,
+  reveal,
+  ROOM_TTL_MS,
   type Room,
 } from './room';
 
@@ -109,5 +116,84 @@ describe('emptySince', () => {
 
   it('is set when the last participant leaves', () => {
     expect(leave(roomWith('Ana'), 'ana', NOW + 7).emptySince).toBe(NOW + 7);
+  });
+});
+
+function mustVote(room: Room, clientId: string, card: unknown): Room {
+  const result = castVote(room, clientId, card, NOW);
+  if (!result.ok) throw new Error(`vote failed: ${result.error}`);
+  return result.value;
+}
+
+const voteOf = (room: Room, clientId: string) => room.participants.find((p) => p.clientId === clientId)?.vote;
+
+describe('castVote', () => {
+  it('records and changes a vote before reveal', () => {
+    const room = mustVote(roomWith('Ana'), 'ana', '5');
+    expect(voteOf(room, 'ana')).toBe('5');
+    expect(voteOf(mustVote(room, 'ana', '13'), 'ana')).toBe('13');
+  });
+
+  it('rejects a card outside the deck with INVALID_CARD and leaves the room unchanged', () => {
+    const room = roomWith('Ana');
+    for (const bad of ['4', 5, null, {}, undefined]) {
+      expect(castVote(room, 'ana', bad, NOW)).toEqual({ ok: false, error: 'INVALID_CARD' });
+    }
+    expect(voteOf(room, 'ana')).toBeNull();
+  });
+
+  it('rejects a vote from someone not in the room with NOT_IN_ROOM', () => {
+    expect(castVote(roomWith('Ana'), 'ghost', '5', NOW)).toEqual({ ok: false, error: 'NOT_IN_ROOM' });
+  });
+
+  it('rejects votes after reveal with VOTES_LOCKED', () => {
+    const revealed = reveal(mustVote(roomWith('Ana'), 'ana', '5'));
+    expect(castVote(revealed, 'ana', '8', NOW)).toEqual({ ok: false, error: 'VOTES_LOCKED' });
+    expect(voteOf(revealed, 'ana')).toBe('5');
+  });
+});
+
+describe('reveal and reset', () => {
+  it('reveal works even if not everyone voted', () => {
+    const room = reveal(mustVote(roomWith('Ana', 'Bruno'), 'ana', '3'));
+    expect(room.revealed).toBe(true);
+    expect(voteOf(room, 'bruno')).toBeNull();
+  });
+
+  it('reset clears every vote and unlocks voting', () => {
+    const revealed = reveal(mustVote(mustVote(roomWith('Ana', 'Bruno'), 'ana', '3'), 'bruno', '8'));
+    const cleared = reset(revealed);
+    expect(cleared.revealed).toBe(false);
+    expect(cleared.participants.every((p) => p.vote === null)).toBe(true);
+    expect(castVote(cleared, 'ana', '5', NOW).ok).toBe(true);
+  });
+});
+
+describe('expiry', () => {
+  it('removes participants disconnected for 120000 ms but not for 119999 ms', () => {
+    const room = markDisconnected(roomWith('Ana', 'Bruno'), 'ana', NOW);
+    expect(GRACE_MS).toBe(120_000);
+    expect(removeExpiredParticipants(room, NOW + GRACE_MS - 1).participants).toHaveLength(2);
+    expect(removeExpiredParticipants(room, NOW + GRACE_MS).participants.map((p) => p.name)).toEqual(['Bruno']);
+  });
+
+  it('keeps connected participants regardless of age', () => {
+    const room = roomWith('Ana');
+    expect(removeExpiredParticipants(room, NOW + 10 * GRACE_MS).participants).toHaveLength(1);
+  });
+
+  it('recalculates emptySince when expiry removes the last participant', () => {
+    const room = markDisconnected(roomWith('Ana'), 'ana', NOW);
+    const after = removeExpiredParticipants(room, NOW + GRACE_MS);
+    expect(after.participants).toHaveLength(0);
+    expect(after.emptySince).toBe(NOW);
+  });
+
+  it('room is expired exactly at 7200000 ms after emptySince, not before, never while someone is connected', () => {
+    expect(ROOM_TTL_MS).toBe(7_200_000);
+    const empty = markDisconnected(roomWith('Ana'), 'ana', NOW);
+    expect(isRoomExpired(empty, NOW + ROOM_TTL_MS - 1)).toBe(false);
+    expect(isRoomExpired(empty, NOW + ROOM_TTL_MS)).toBe(true);
+    expect(isRoomExpired(roomWith('Ana'), NOW + 10 * ROOM_TTL_MS)).toBe(false);
   });
 });
