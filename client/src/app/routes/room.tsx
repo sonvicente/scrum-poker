@@ -7,6 +7,10 @@ import { NameForm } from '@/features/identity/components/NameForm';
 import { useIdentity, type Identity } from '@/features/identity/hooks/useIdentity';
 import { createRoom } from '@/features/room/api/createRoom';
 import { ParticipantList } from '@/features/room/components/ParticipantList';
+import { Controls } from '@/features/voting/components/Controls';
+import { Deck } from '@/features/voting/components/Deck';
+import { Result } from '@/features/voting/components/Result';
+import { useVotingActions } from '@/features/voting/hooks/useVotingActions';
 
 export function RoomRoute() {
   const { code = '' } = useParams();
@@ -30,6 +34,7 @@ export function RoomRoute() {
 function RoomScreen({ identity, onRename }: { identity: Identity; onRename: (name: string) => void }) {
   const { status, view, error, leave } = useRoomState();
   const navigate = useNavigate();
+  const { cast, reveal, reset } = useVotingActions();
 
   async function startNewRoom() {
     const result = await createRoom(identity);
@@ -88,6 +93,9 @@ function RoomScreen({ identity, onRename }: { identity: Identity; onRename: (nam
         </div>
       </header>
       <ParticipantList participants={view.participants} revealed={view.revealed} />
+      {view.revealed && <Result participants={view.participants} />}
+      <Controls revealed={view.revealed} onReveal={reveal} onReset={reset} />
+      <Deck selected={view.myVote} disabled={view.revealed} onSelect={cast} />
     </main>
   );
 }

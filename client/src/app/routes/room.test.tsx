@@ -75,4 +75,60 @@ describe('room route', () => {
     expect(screen.getByText('Ana')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Sair' })).toBeInTheDocument();
   });
+
+  const joinedView = (over: Record<string, unknown> = {}) => ({
+    code: 'ABC234',
+    revealed: false,
+    myVote: null,
+    participants: [
+      { clientId: 'client-1', name: 'Ana', connected: true, hasVoted: false, vote: null },
+      { clientId: 'client-2', name: 'Bruno', connected: true, hasVoted: false, vote: null },
+    ],
+    ...over,
+  });
+
+  function joinRoom(view: Record<string, unknown>) {
+    renderRoom('ABC234');
+    act(() => socket.trigger('connect'));
+    act(() => joinAck()({ ok: true, data: null }));
+    act(() => socket.trigger('room:state', view));
+  }
+
+  it('shows the deck and emits vote:cast when a card is clicked', async () => {
+    const { default: userEvent } = await import('@testing-library/user-event');
+    joinRoom(joinedView());
+    await userEvent.click(screen.getByRole('button', { name: '13' }));
+    expect(socket.emit).toHaveBeenCalledWith('vote:cast', { card: '13' });
+  });
+
+  it('does not show the result before reveal', () => {
+    joinRoom(joinedView({ myVote: '5' }));
+    expect(screen.queryByTestId('average')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '5' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('after reveal shows the result and locks the deck', () => {
+    joinRoom(
+      joinedView({
+        revealed: true,
+        myVote: '3',
+        participants: [
+          { clientId: 'client-1', name: 'Ana', connected: true, hasVoted: true, vote: '3' },
+          { clientId: 'client-2', name: 'Bruno', connected: true, hasVoted: true, vote: '8' },
+        ],
+      }),
+    );
+    expect(screen.getByTestId('average')).toHaveTextContent('5,5');
+    expect(screen.getByText(/Votos divergentes/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '13' })).toBeDisabled();
+  });
+
+  it('Revelar and Nova votação emit their events', async () => {
+    const { default: userEvent } = await import('@testing-library/user-event');
+    joinRoom(joinedView());
+    await userEvent.click(screen.getByRole('button', { name: 'Revelar' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Nova votação' }));
+    expect(socket.emit).toHaveBeenCalledWith('vote:reveal');
+    expect(socket.emit).toHaveBeenCalledWith('vote:reset');
+  });
 });
