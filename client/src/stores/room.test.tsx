@@ -19,7 +19,7 @@ const view: RoomView = {
   code: 'ABC234',
   revealed: false,
   myVote: null,
-  participants: [{ clientId: 'client-1', name: 'Ana', connected: true, hasVoted: false, vote: null }],
+  participants: [{ id: 'p1', isMe: true, name: 'Ana', connected: true, hasVoted: false, vote: null }],
 };
 
 function wrapper({ children }: { children: ReactNode }) {

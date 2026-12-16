@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { GRACE_MS, ROOM_TTL_MS } from '../../domain/room';
+import { createRoom as newRoom, GRACE_MS, ROOM_TTL_MS } from '../../domain/room';
+import { MAX_ROOMS } from '../limits';
 import { makeDeps } from '../testing/fakes';
 import { castVote } from './cast-vote';
 import { createRoom } from './create-room';
@@ -32,6 +33,14 @@ describe('createRoom', () => {
     createRoom(deps, { clientId: 'a', name: 'Ana' });
     const second = createRoom(deps, { clientId: 'b', name: 'Bruno' });
     expect(second).toEqual({ ok: true, data: { code: 'BBBBBB' } });
+  });
+
+  it('refuses with SERVER_BUSY once MAX_ROOMS rooms exist', () => {
+    const { deps, rooms, notifier } = makeDeps();
+    for (let i = 0; i < MAX_ROOMS; i++) rooms.save(newRoom(`R${String(i).padStart(5, '0')}`, 0));
+    expect(createRoom(deps, { clientId: 'a', name: 'Ana' })).toEqual({ ok: false, error: 'SERVER_BUSY' });
+    expect(rooms.all()).toHaveLength(MAX_ROOMS);
+    expect(notifier.changed).toHaveLength(0);
   });
 
   it('does not save a room when the name is invalid', () => {

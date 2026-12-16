@@ -8,6 +8,7 @@ import {
   type Result,
   type ServerToClientEvents,
 } from '@scrum-poker/shared';
+import { CREATE_LIMIT, CREATE_WINDOW_MS } from '../application/limits';
 import type { Deps, Notifier } from '../application/ports';
 import { buildRoomView } from '../application/room-view';
 import { castVote } from '../application/use-cases/cast-vote';
@@ -43,6 +44,19 @@ function reply<T>(ack: unknown, result: Result<T>): void {
 }
 
 export function registerHandlers(io: GatewayServer, deps: Deps): void {
+  // Per-socket sliding window for room creation (each room lives for hours after it empties).
+  const createLog = new Map<string, number[]>();
+  const allowCreate = (socketId: string): boolean => {
+    const now = deps.clock.now();
+    const recent = (createLog.get(socketId) ?? []).filter((t) => now - t < CREATE_WINDOW_MS);
+    if (recent.length >= CREATE_LIMIT) {
+      createLog.set(socketId, recent);
+      return false;
+    }
+    createLog.set(socketId, [...recent, now]);
+    return true;
+  };
+
   const otherSocketOfSameClient = (socket: GatewaySocket, code: string, clientId: string): boolean => {
     for (const id of io.sockets.adapter.rooms.get(code) ?? []) {
       if (id !== socket.id && io.sockets.sockets.get(id)?.data.clientId === clientId) return true;
@@ -60,7 +74,8 @@ export function registerHandlers(io: GatewayServer, deps: Deps): void {
   };
 
   const attach = (socket: GatewaySocket, code: string, clientId: string): void => {
-    if (socket.data.code && socket.data.code !== code) depart(socket);
+    // A socket represents exactly one participant: release the previous one on any switch.
+    if (socket.data.code && (socket.data.code !== code || socket.data.clientId !== clientId)) depart(socket);
     socket.data = { code, clientId };
     socket.join(code);
     const room = deps.rooms.get(code);
@@ -75,6 +90,7 @@ export function registerHandlers(io: GatewayServer, deps: Deps): void {
     socket.on('room:create', (payload, ack) => {
       const parsed = createPayloadSchema.safeParse(payload);
       if (!parsed.success) return reply(ack, { ok: false, error: 'INVALID_PAYLOAD' });
+      if (!allowCreate(socket.id)) return reply(ack, { ok: false, error: 'RATE_LIMITED' });
       const result = createRoom(deps, parsed.data);
       if (result.ok) attach(socket, result.data.code, parsed.data.clientId);
       reply(ack, result);
@@ -117,6 +133,9 @@ export function registerHandlers(io: GatewayServer, deps: Deps): void {
       leaveRoom(deps, { code, clientId });
     });
 
-    socket.on('disconnect', () => depart(socket));
+    socket.on('disconnect', () => {
+      createLog.delete(socket.id);
+      depart(socket);
+    });
   });
 }

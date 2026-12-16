@@ -23,7 +23,7 @@ export function ParticipantList({
         <ul aria-label="Participantes" className="flex flex-col gap-2">
           {participants.map((p) => (
             <li
-              key={p.clientId}
+              key={p.id}
               className={cn('flex items-center justify-between gap-3 text-sm', !p.connected && 'opacity-60')}
             >
               <span className="truncate font-medium">{p.name}</span>

@@ -3,6 +3,7 @@ import { createServer, type Server as HttpServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { Server } from 'socket.io';
+import { MAX_PAYLOAD_BYTES } from './application/limits';
 import type { Deps } from './application/ports';
 import { sweep } from './application/use-cases/sweep';
 import { InMemoryRoomRepository } from './infrastructure/in-memory-room-repository';
@@ -41,7 +42,7 @@ export async function startServer(options: StartOptions): Promise<RunningServer>
   }
 
   const httpServer = createServer(app);
-  const io: GatewayServer = new Server(httpServer);
+  const io: GatewayServer = new Server(httpServer, { maxHttpBufferSize: MAX_PAYLOAD_BYTES });
   const deps: Deps = {
     rooms: new InMemoryRoomRepository(),
     clock: new SystemClock(),

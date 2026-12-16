@@ -8,12 +8,16 @@ export type ErrorCode =
   | 'INVALID_CARD'
   | 'NOT_IN_ROOM'
   | 'VOTES_LOCKED'
-  | 'INVALID_PAYLOAD';
+  | 'INVALID_PAYLOAD'
+  | 'SERVER_BUSY'
+  | 'RATE_LIMITED';
 
 export type Result<T> = { ok: true; data: T } | { ok: false; error: ErrorCode };
 
+// `id` is an opaque public identifier. The secret `clientId` never leaves the server.
 export type ParticipantView = {
-  clientId: string;
+  id: string;
+  isMe: boolean;
   name: string;
   connected: boolean;
   hasVoted: boolean;

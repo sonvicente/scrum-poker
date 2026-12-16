@@ -9,4 +9,6 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   NOT_IN_ROOM: 'Você não está nesta sala.',
   VOTES_LOCKED: 'Os votos já foram revelados. Inicie uma nova votação.',
   INVALID_PAYLOAD: 'Algo deu errado. Tente de novo.',
+  SERVER_BUSY: 'O servidor está cheio no momento. Tente de novo em alguns minutos.',
+  RATE_LIMITED: 'Muitas tentativas seguidas. Aguarde um minuto.',
 };

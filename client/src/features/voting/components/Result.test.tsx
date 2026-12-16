@@ -4,7 +4,8 @@ import type { ParticipantView } from '@scrum-poker/shared';
 import { Result } from './Result';
 
 const p = (name: string, vote: ParticipantView['vote']): ParticipantView => ({
-  clientId: name,
+  id: name,
+  isMe: false,
   name,
   connected: true,
   hasVoted: vote !== null,

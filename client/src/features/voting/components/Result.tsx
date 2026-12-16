@@ -26,7 +26,7 @@ export function Result({ participants }: { participants: ParticipantView[] }) {
             <span className="font-medium">Sem voto</span>
             <ul className="text-muted-foreground">
               {missing.map((p) => (
-                <li key={p.clientId}>{p.name}</li>
+                <li key={p.id}>{p.name}</li>
               ))}
             </ul>
           </div>

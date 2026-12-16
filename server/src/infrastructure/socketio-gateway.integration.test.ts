@@ -87,14 +87,14 @@ describe('socket.io gateway', () => {
   it('SECRECY: before reveal, B never receives A vote value on the wire', async () => {
     const { a, b } = await roomWithTwo();
     a.socket.emit('vote:cast', { card: '13' });
-    await until(() => last(b).participants.find((p) => p.clientId === 'a')?.hasVoted === true, 'A voted');
+    await until(() => last(b).participants.find((p) => p.name === 'Ana')?.hasVoted === true, 'A voted');
     expect(b.frames.join('')).not.toMatch(/"vote":"13"/);
     expect(b.frames.join('')).not.toContain('13');
     expect(last(a).myVote).toBe('13');
 
     a.socket.emit('vote:reveal');
     await until(() => last(b).revealed, 'reveal');
-    expect(last(b).participants.find((p) => p.clientId === 'a')?.vote).toBe('13');
+    expect(last(b).participants.find((p) => p.name === 'Ana')?.vote).toBe('13');
   });
 
   it('rejects an invalid card sent raw: room:error INVALID_CARD, state unchanged', async () => {
@@ -140,8 +140,8 @@ describe('socket.io gateway', () => {
 
     tab2.socket.disconnect();
     a.socket.emit('vote:cast', { card: '3' });
-    await until(() => last(b).participants.find((p) => p.clientId === 'a')?.hasVoted === true, 'vote after tab close');
-    expect(last(b).participants.find((p) => p.clientId === 'a')?.connected).toBe(true);
+    await until(() => last(b).participants.find((p) => p.name === 'Ana')?.hasVoted === true, 'vote after tab close');
+    expect(last(b).participants.find((p) => p.name === 'Ana')?.connected).toBe(true);
   });
 
   it('closing the only socket marks the participant disconnected for others; rejoin restores the vote', async () => {
@@ -150,16 +150,16 @@ describe('socket.io gateway', () => {
     await until(() => last(a).myVote === '8', 'own vote');
     a.socket.disconnect();
     await until(
-      () => last(b).participants.find((p) => p.clientId === 'a')?.connected === false,
+      () => last(b).participants.find((p) => p.name === 'Ana')?.connected === false,
       'A shown disconnected',
     );
-    expect(last(b).participants.find((p) => p.clientId === 'a')?.hasVoted).toBe(true);
+    expect(last(b).participants.find((p) => p.name === 'Ana')?.hasVoted).toBe(true);
 
     const back = await open();
     expect(await join(back, code, 'a', 'Ana')).toEqual({ ok: true, data: null });
     await until(() => last(back)?.myVote === '8', 'vote restored');
     await until(
-      () => last(b).participants.find((p) => p.clientId === 'a')?.connected === true,
+      () => last(b).participants.find((p) => p.name === 'Ana')?.connected === true,
       'A shown connected again',
     );
   });
@@ -174,5 +174,53 @@ describe('socket.io gateway', () => {
   it('join on an unknown room acks ROOM_NOT_FOUND', async () => {
     const p = await open();
     expect(await join(p, 'ZZZZZZ', 'x', 'Xavier')).toEqual({ ok: false, error: 'ROOM_NOT_FOUND' });
+  });
+
+  it('REPLAY: ids seen in room:state never let someone read or act as another participant', async () => {
+    const { a, b, code } = await roomWithTwo();
+    a.socket.emit('vote:cast', { card: '13' });
+    await until(() => last(b).participants.find((p) => p.name === 'Ana')?.hasVoted === true, 'Ana voted');
+
+    const mallory = await open();
+    await join(mallory, code, 'mallory', 'Mallory');
+    await until(() => last(mallory)?.participants.length === 3, 'mallory sees 3');
+    expect(JSON.stringify(last(mallory))).not.toContain('clientId');
+
+    const seenIds = last(mallory).participants.map((p) => p.id);
+    expect(seenIds).toHaveLength(3);
+    for (const [i, id] of seenIds.entries()) {
+      const attacker = await open();
+      expect(await join(attacker, code, id, `Impostor${i}`)).toEqual({ ok: true, data: null });
+      await until(() => last(attacker) !== undefined, 'attacker state');
+      expect(last(attacker).myVote).toBeNull();
+      expect(attacker.frames.join('')).not.toContain('13');
+    }
+    expect(last(a).myVote).toBe('13');
+  });
+
+  it('switching identity on the same socket releases the previous participant', async () => {
+    const { b, code } = await roomWithTwo();
+    const m = await open();
+    await join(m, code, 'm1', 'Mallory');
+    await until(() => last(b).participants.length === 3, 'Mallory joined');
+    await join(m, code, 'm2', 'Mallory2');
+    await until(() => last(b).participants.some((p) => p.name === 'Mallory2'), 'Mallory2 joined');
+    expect(last(b).participants.find((p) => p.name === 'Mallory')?.connected).toBe(false);
+  });
+
+  it('rate-limits room creation per socket with RATE_LIMITED', async () => {
+    const p = await open();
+    for (let i = 0; i < 5; i++) expect((await create(p, 'spam', `Spam${i}`)).ok).toBe(true);
+    expect(await create(p, 'spam', 'Spam6')).toEqual({ ok: false, error: 'RATE_LIMITED' });
+    const other = await open();
+    expect((await create(other, 'fair', 'Fair')).ok).toBe(true);
+  });
+
+  it('drops a client that sends an oversized payload and keeps serving others', async () => {
+    const big = await open();
+    big.socket.emit('room:create', { clientId: 'big', name: 'x'.repeat(200_000) }, () => {});
+    await until(() => !big.socket.connected, 'oversized client dropped');
+    const healthy = await open();
+    expect((await create(healthy, 'h', 'Helena')).ok).toBe(true);
   });
 });

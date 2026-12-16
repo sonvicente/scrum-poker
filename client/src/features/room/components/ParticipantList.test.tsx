@@ -4,7 +4,8 @@ import type { ParticipantView } from '@scrum-poker/shared';
 import { ParticipantList } from './ParticipantList';
 
 const p = (over: Partial<ParticipantView>): ParticipantView => ({
-  clientId: 'x',
+  id: 'x',
+  isMe: false,
   name: 'Ana',
   connected: true,
   hasVoted: false,
@@ -23,7 +24,7 @@ describe('ParticipantList', () => {
     render(
       <ParticipantList
         revealed={false}
-        participants={[p({ clientId: 'a', name: 'Ana', hasVoted: true }), p({ clientId: 'b', name: 'Bruno' })]}
+        participants={[p({ id: 'a', name: 'Ana', hasVoted: true }), p({ id: 'b', name: 'Bruno' })]}
       />,
     );
     expect(screen.getByText('votou')).toBeInTheDocument();
@@ -35,8 +36,8 @@ describe('ParticipantList', () => {
       <ParticipantList
         revealed
         participants={[
-          p({ clientId: 'a', name: 'Ana', hasVoted: true, vote: '13' }),
-          p({ clientId: 'b', name: 'Bruno' }),
+          p({ id: 'a', name: 'Ana', hasVoted: true, vote: '13' }),
+          p({ id: 'b', name: 'Bruno' }),
         ]}
       />,
     );

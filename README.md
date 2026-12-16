@@ -28,6 +28,7 @@ O servidor é a autoridade. A cada mudança ele envia a **cada pessoa** o estado
 - antes da revelação, o valor do voto dos outros **nunca sai do servidor**; só chega `hasVoted: true`;
 - o seu próprio voto chega apenas em `myVote`;
 - depois da revelação, todos os valores são enviados.
+- o identificador secreto de cada pessoa (`clientId`) **também nunca é enviado a ninguém**: quem conhece o `clientId` de alguém consegue agir como essa pessoa, então os outros recebem apenas um `id` público derivado por hash e a flag `isMe`.
 
 Não é uma regra de tela escondendo dados: abrir as ferramentas do navegador não revela nada. Isso é testado em três níveis: unitário (`room-view.test.ts`), integração pela rede (`socketio-gateway.integration.test.ts`) e E2E com Playwright, que captura os frames do websocket e confere que o valor não apareceu.
 
@@ -82,6 +83,7 @@ Códigos de erro: `ROOM_NOT_FOUND`, `NAME_TAKEN`, `ROOM_FULL`, `INVALID_NAME`, `
 - Código de 6 caracteres sem letras ambíguas (`0 O 1 I L`).
 - Quem perde a conexão mantém vaga e voto por **2 minutos**; **Sair** libera na hora.
 - Sala sem ninguém conectado é apagada **2 horas** depois.
+- Limites contra abuso: até 1000 salas simultâneas, 5 criações de sala por minuto por conexão e 16 KB por mensagem.
 - Quem recarrega a página ou abre uma segunda aba continua sendo a mesma pessoa (identificada por um `clientId` salvo no navegador).
 
 ## Stack e por quê

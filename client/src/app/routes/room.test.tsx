@@ -68,7 +68,7 @@ describe('room route', () => {
         code: 'ABC234',
         revealed: false,
         myVote: null,
-        participants: [{ clientId: 'client-1', name: 'Ana', connected: true, hasVoted: false, vote: null }],
+        participants: [{ id: 'p1', isMe: true, name: 'Ana', connected: true, hasVoted: false, vote: null }],
       }),
     );
     expect(screen.getByText('ABC234')).toBeInTheDocument();
@@ -81,8 +81,8 @@ describe('room route', () => {
     revealed: false,
     myVote: null,
     participants: [
-      { clientId: 'client-1', name: 'Ana', connected: true, hasVoted: false, vote: null },
-      { clientId: 'client-2', name: 'Bruno', connected: true, hasVoted: false, vote: null },
+      { id: 'p1', isMe: true, name: 'Ana', connected: true, hasVoted: false, vote: null },
+      { id: 'p2', isMe: false, name: 'Bruno', connected: true, hasVoted: false, vote: null },
     ],
     ...over,
   });
@@ -113,8 +113,8 @@ describe('room route', () => {
         revealed: true,
         myVote: '3',
         participants: [
-          { clientId: 'client-1', name: 'Ana', connected: true, hasVoted: true, vote: '3' },
-          { clientId: 'client-2', name: 'Bruno', connected: true, hasVoted: true, vote: '8' },
+          { id: 'p1', isMe: true, name: 'Ana', connected: true, hasVoted: true, vote: '3' },
+          { id: 'p2', isMe: false, name: 'Bruno', connected: true, hasVoted: true, vote: '8' },
         ],
       }),
     );
