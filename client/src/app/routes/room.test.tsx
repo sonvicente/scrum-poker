@@ -1,0 +1,78 @@
+import { act, render, screen } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { socket as realSocket } from '@/lib/socket';
+import type { FakeSocket } from '@/testing/fake-socket';
+import { RoomRoute } from './room';
+
+vi.mock('@/lib/socket', async () => {
+  const { createFakeSocket } = await import('@/testing/fake-socket');
+  return { socket: createFakeSocket() };
+});
+vi.mock('sonner', () => ({ toast: { error: vi.fn() } }));
+
+const socket = realSocket as unknown as FakeSocket;
+
+function renderRoom(code: string) {
+  return render(
+    <MemoryRouter initialEntries={[`/sala/${code}`]}>
+      <Routes>
+        <Route path="/sala/:code" element={<RoomRoute />} />
+        <Route path="/" element={<p>landing</p>} />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
+const joinAck = () => {
+  const calls = socket.emit.mock.calls.filter((c) => c[0] === 'room:join');
+  return calls[calls.length - 1]![2] as (r: unknown) => void;
+};
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  socket.connected = false;
+  localStorage.setItem('scrum-poker:clientId', 'client-1');
+  localStorage.setItem('scrum-poker:name', 'Ana');
+});
+
+describe('room route', () => {
+  it('asks for a name when there is none', () => {
+    localStorage.removeItem('scrum-poker:name');
+    renderRoom('ABC234');
+    expect(screen.getByLabelText('Seu nome')).toBeInTheDocument();
+  });
+
+  it('shows "Sala não encontrada ou expirada" with a Criar nova sala button', () => {
+    renderRoom('ZZZZZZ');
+    act(() => socket.trigger('connect'));
+    act(() => joinAck()({ ok: false, error: 'ROOM_NOT_FOUND' }));
+    expect(screen.getByText('Sala não encontrada ou expirada')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Criar nova sala' })).toBeInTheDocument();
+  });
+
+  it('asks for another name when the name is taken', () => {
+    renderRoom('ABC234');
+    act(() => socket.trigger('connect'));
+    act(() => joinAck()({ ok: false, error: 'NAME_TAKEN' }));
+    expect(screen.getByText(/Já existe alguém com esse nome/)).toBeInTheDocument();
+    expect(screen.getByLabelText('Seu nome')).toBeInTheDocument();
+  });
+
+  it('shows the room code and the participants once joined', () => {
+    renderRoom('ABC234');
+    act(() => socket.trigger('connect'));
+    act(() => joinAck()({ ok: true, data: null }));
+    act(() =>
+      socket.trigger('room:state', {
+        code: 'ABC234',
+        revealed: false,
+        myVote: null,
+        participants: [{ clientId: 'client-1', name: 'Ana', connected: true, hasVoted: false, vote: null }],
+      }),
+    );
+    expect(screen.getByText('ABC234')).toBeInTheDocument();
+    expect(screen.getByText('Ana')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sair' })).toBeInTheDocument();
+  });
+});
