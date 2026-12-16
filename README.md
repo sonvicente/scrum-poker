@@ -1,16 +1,16 @@
 # Scrum Poker
 
-Sala de _planning poker_ em tempo real para estimar as tasks da sprint. O time entra por um link, cada pessoa vota **em segredo**, alguém revela todos os votos de uma vez e a rodada recomeça para o próximo card. Sem cadastro, sem integração: o Software de gerenciamento de projetos fica aberto ao lado.
+Sala de *planning poker* em tempo real para estimar as tasks da sprint. O time entra por um link, cada pessoa vota **em segredo**, alguém revela todos os votos de uma vez e a rodada recomeça para o próximo card. Sem cadastro, sem integração: o Jira fica aberto ao lado.
 
 ![CI](https://github.com/sonvicente/scrum-poker/actions/workflows/ci.yml/badge.svg)
 
-| Entrada                                | Votando                                | Revelado                                 |
-| -------------------------------------- | -------------------------------------- | ---------------------------------------- |
+| Entrada | Votando | Revelado |
+|---|---|---|
 | ![Entrada](docs/images/01-entrada.png) | ![Votando](docs/images/02-votando.png) | ![Revelado](docs/images/03-revelado.png) |
 
 ## Por que existe
 
-O time é remoto e faltava um lugar simples para estimar as tasks em conjunto: abrir uma sala, votar, revelar e conversar quando os votos divergem. O projeto também serve de estudo e de portfólio, então o código de tempo real e a arquitetura foram cuidados.
+O time é remoto e usa o Jira para listar as tasks. Faltava um lugar simples para estimar em conjunto: abrir uma sala, votar, revelar e conversar quando os votos divergem. O projeto também serve de estudo e de portfólio, então o código de tempo real e a arquitetura foram cuidados.
 
 ## Fluxo da reunião
 
@@ -64,16 +64,16 @@ scrum-poker/
 
 Definidos em `shared/src/events.ts`. Todo payload recebido pelo servidor é validado com Zod; payload inválido responde `INVALID_PAYLOAD` sem alterar estado.
 
-| Direção            | Evento        | Payload                    | Resposta                    |
-| ------------------ | ------------- | -------------------------- | --------------------------- |
-| cliente → servidor | `room:create` | `{ clientId, name }`       | ack `Result<{ code }>`      |
-| cliente → servidor | `room:join`   | `{ code, clientId, name }` | ack `Result<null>`          |
-| cliente → servidor | `vote:cast`   | `{ card }`                 | `room:error` se falhar      |
-| cliente → servidor | `vote:reveal` | —                          | —                           |
-| cliente → servidor | `vote:reset`  | —                          | —                           |
-| cliente → servidor | `room:leave`  | —                          | —                           |
-| servidor → cliente | `room:state`  | `RoomView`                 | a cada mudança, já filtrado |
-| servidor → cliente | `room:error`  | `ErrorCode`                | —                           |
+| Direção | Evento | Payload | Resposta |
+|---|---|---|---|
+| cliente → servidor | `room:create` | `{ clientId, name }` | ack `Result<{ code }>` |
+| cliente → servidor | `room:join` | `{ code, clientId, name }` | ack `Result<null>` |
+| cliente → servidor | `vote:cast` | `{ card }` | `room:error` se falhar |
+| cliente → servidor | `vote:reveal` | — | — |
+| cliente → servidor | `vote:reset` | — | — |
+| cliente → servidor | `room:leave` | — | — |
+| servidor → cliente | `room:state` | `RoomView` | a cada mudança, já filtrado |
+| servidor → cliente | `room:error` | `ErrorCode` | — |
 
 Códigos de erro: `ROOM_NOT_FOUND`, `NAME_TAKEN`, `ROOM_FULL`, `INVALID_NAME`, `INVALID_CARD`, `NOT_IN_ROOM`, `VOTES_LOCKED`, `INVALID_PAYLOAD`.
 
@@ -88,15 +88,15 @@ Códigos de erro: `ROOM_NOT_FOUND`, `NAME_TAKEN`, `ROOM_FULL`, `INVALID_NAME`, `
 
 ## Stack e por quê
 
-| Escolha                       | Motivo                                                                                                  |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------- |
-| **Socket.IO**                 | Websocket com reconexão automática e conceito de salas; é o padrão das referências do tema              |
-| **React + Vite + TypeScript** | Pedido do projeto; build rápido                                                                         |
-| **Tailwind + shadcn/ui**      | Combinação do Bulletproof React; componentes copiados para dentro do projeto, com acessibilidade pronta |
-| **Zod**                       | Uma fonte da verdade para validar entrada no servidor e no formulário                                   |
-| **Vitest + Testing Library**  | Testes rápidos para domínio, casos de uso, gateway e interface                                          |
-| **Playwright**                | Prova o fluxo inteiro com várias pessoas e o sigilo na rede                                             |
-| **Express**                   | Só serve o build do cliente e `/healthz`                                                                |
+| Escolha | Motivo |
+|---|---|
+| **Socket.IO** | Websocket com reconexão automática e conceito de salas; é o padrão das referências do tema |
+| **React + Vite + TypeScript** | Pedido do projeto; build rápido |
+| **Tailwind + shadcn/ui** | Combinação do Bulletproof React; componentes copiados para dentro do projeto, com acessibilidade pronta |
+| **Zod** | Uma fonte da verdade para validar entrada no servidor e no formulário |
+| **Vitest + Testing Library** | Testes rápidos para domínio, casos de uso, gateway e interface |
+| **Playwright** | Prova o fluxo inteiro com várias pessoas e o sigilo na rede |
+| **Express** | Só serve o build do cliente e `/healthz` |
 
 ## Decisões e alternativas descartadas
 
@@ -104,7 +104,7 @@ Códigos de erro: `ROOM_NOT_FOUND`, `NAME_TAKEN`, `ROOM_FULL`, `INVALID_NAME`, `
 - **Supabase/Firebase em vez de servidor próprio:** hospedagem mais simples, mas a regra do jogo iria para o navegador e se aprende menos de websocket.
 - **Next.js + Socket.IO:** descartado, pois Socket.IO não roda nas funções serverless da Vercel; seria preciso um servidor de qualquer forma.
 - **Hospedagem:** Oracle Always Free (VM sempre ligada) com DuckDNS + Caddy. Render gratuito dorme após ~15 minutos de inatividade; Railway só dá crédito único; Fly.io deixou de ter plano gratuito para contas novas. Cloudflare Tunnel com endereço fixo exige domínio pago.
-- **Sem integração com o Software de gerenciamento de projetos:** o time deixa o Software aberto e vota por card.
+- **Sem integração com o Jira:** o time deixa o Jira aberto e vota por card.
 
 ## Como rodar
 
@@ -147,4 +147,4 @@ Roteiro completo em [`deploy/README.md`](deploy/README.md): Oracle Always Free, 
 
 ## Próximos passos
 
-Histórico das votações, cronômetro, importar tasks do Software de gerenciamento de projetos e gravar os pontos de volta, papel de facilitador.
+Histórico das votações, cronômetro, importar tasks do Jira e gravar os pontos de volta, papel de facilitador.
