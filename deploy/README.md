@@ -37,7 +37,7 @@ sudo netfilter-persistent save
 curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
 sudo apt-get install -y nodejs git
 sudo useradd --system --create-home --shell /usr/sbin/nologin scrumpoker
-sudo git clone <URL-DO-SEU-REPOSITORIO> /opt/scrum-poker
+sudo git clone https://github.com/sonvicente/scrum-poker.git /opt/scrum-poker
 sudo chown -R scrumpoker:scrumpoker /opt/scrum-poker
 cd /opt/scrum-poker
 sudo -u scrumpoker npm ci

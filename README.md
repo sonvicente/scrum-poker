@@ -2,7 +2,7 @@
 
 Sala de *planning poker* em tempo real para estimar as tasks da sprint. O time entra por um link, cada pessoa vota **em segredo**, alguém revela todos os votos de uma vez e a rodada recomeça para o próximo card. Sem cadastro, sem integração: o Jira fica aberto ao lado.
 
-![CI](https://github.com/SEU-USUARIO/scrum-poker/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/sonvicente/scrum-poker/actions/workflows/ci.yml/badge.svg)
 
 | Entrada | Votando | Revelado |
 |---|---|---|
