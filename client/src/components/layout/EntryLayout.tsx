@@ -16,6 +16,7 @@ export function EntryLayout({ children }: { children: ReactNode }) {
           src={smarexCard}
           width={864}
           height={1152}
+          fetchPriority="high"
           alt="Carta SMAREX Scrum Poker: um jacaré de óculos e fones segurando cartas de estimativa"
           className="h-auto max-h-72 w-auto drop-shadow-xl md:max-h-[34rem]"
         />
