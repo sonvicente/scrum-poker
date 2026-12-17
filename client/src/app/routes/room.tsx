@@ -1,8 +1,6 @@
 import { ROOM_TTL_MS } from "@scrum-poker/shared";
 import { toast } from "sonner";
 import { useNavigate, useParams } from "react-router-dom";
-import smarexLogo from "@/assets/smarex-logo-dino.webp";
-import { LogOut } from "lucide-react";
 import { EntryLayout } from "@/components/layout/EntryLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -16,6 +14,7 @@ import {
 import { createRoom } from "@/features/room/api/createRoom";
 import { ConnectionBanner } from "@/features/room/components/ConnectionBanner";
 import { ParticipantList } from "@/features/room/components/ParticipantList";
+import { RoomHeader } from "@/features/room/components/RoomHeader";
 import { RoomAnnouncer } from "@/features/room/components/RoomAnnouncer";
 import { Controls } from "@/features/voting/components/Controls";
 import { Deck } from "@/features/voting/components/Deck";
@@ -124,21 +123,16 @@ function RoomScreen({
 
   if (status === "connecting" || !view) {
     return (
-      <main
-        role="status"
-        aria-live="polite"
-        className="mx-auto flex max-w-3xl flex-col gap-8 p-4 pt-8"
-      >
-        <div className="flex flex-col gap-3">
-          <div className="h-3 w-24 animate-pulse rounded bg-input/60" />
-          <div className="h-8 w-48 animate-pulse rounded bg-input/60" />
+      <main className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-8 px-4 pt-6 pb-24">
+        <RoomHeader onExit={exit} />
+        <div role="status" aria-live="polite" className="flex flex-col gap-8">
+          <div className="grid grid-cols-5 gap-2 sm:grid-cols-9 sm:gap-3">
+            {Array.from({ length: 9 }, (_, i) => (
+              <div key={i} className="aspect-[2/3] animate-pulse rounded-xl bg-input/50" />
+            ))}
+          </div>
+          <p className="text-center text-sm text-muted-foreground">Conectando…</p>
         </div>
-        <div className="grid grid-cols-5 gap-2 sm:grid-cols-9 sm:gap-3">
-          {Array.from({ length: 9 }, (_, i) => (
-            <div key={i} className="aspect-[2/3] animate-pulse rounded-xl bg-input/50" />
-          ))}
-        </div>
-        <p className="text-center text-sm text-muted-foreground">Conectando…</p>
       </main>
     );
   }
@@ -160,31 +154,7 @@ function RoomScreen({
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-8 px-4 pt-6 pb-24">
-      <header className="flex flex-col gap-5">
-        <div className="flex items-start justify-between gap-3">
-          <img
-            src={smarexLogo}
-            width={240}
-            height={80}
-            alt="SMAREX Scrum Poker"
-            className="-ml-6 h-16 w-auto"
-          />
-          <Button variant="outline" size="sm" onClick={exit}>
-            Sair
-            <LogOut aria-hidden="true" />
-          </Button>
-        </div>
-        <h1 className="sr-only">Scrum Poker</h1>
-        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
-          <span className="text-sm text-muted-foreground">Sala</span>
-          <span className="font-mono text-2xl font-semibold tracking-[0.18em]">
-            {view.code}
-          </span>
-          <Button variant="outline" size="sm" onClick={copyLink}>
-            Copiar link
-          </Button>
-        </div>
-      </header>
+      <RoomHeader code={view.code} onExit={exit} onCopyLink={copyLink} />
 
       {view.revealed ? (
         <>
