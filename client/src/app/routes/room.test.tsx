@@ -299,4 +299,10 @@ describe('room route', () => {
       expect(screen.getByText('Bruno votou. 1 de 2 votaram.')).toBeInTheDocument();
     });
   });
+
+  it('lets the person leave while the room is still connecting', () => {
+    renderRoom('ABC234');
+    expect(screen.getByText('Conectando…')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sair' })).toBeInTheDocument();
+  });
 });
