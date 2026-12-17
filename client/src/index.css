@@ -63,6 +63,20 @@ body {
   background-attachment: fixed;
 }
 
+/* A soft sage glow behind the main content, shared by the entry screens and the voting room. */
+.sage-glow::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(
+    ellipse 55% 60% at var(--glow-at, 32% 50%),
+    oklch(0.9 0.04 155 / 0.55),
+    transparent 70%
+  );
+}
+
 /* In the base layer so Tailwind utilities (e.g. `truncate`) still win over these defaults. */
 @layer base {
   h1,

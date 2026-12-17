@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { ArrowRight, User } from "lucide-react";
 import { MAX_NAME_LENGTH, nameSchema } from "@scrum-poker/shared";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -30,8 +31,8 @@ export function NameForm({
   }
 
   return (
-    <Card className="rise-in w-full max-w-sm">
-      <CardHeader>
+    <Card className="rise-in flex w-full max-w-sm flex-col justify-center">
+      <CardHeader className="text-center">
         {roomCode ? (
           <>
             <CardTitle>
@@ -49,28 +50,44 @@ export function NameForm({
             )}
           </>
         ) : (
-          <CardTitle>Como você se chama?</CardTitle>
+          <>
+            <CardTitle>Como você se chama?</CardTitle>
+            <p className="text-sm text-muted-foreground">
+              Seu nome aparecerá para a equipe durante as votações.
+            </p>
+          </>
         )}
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-          <label htmlFor="name" className="text-sm font-medium">
+          <label htmlFor="name" className="sr-only">
             Seu nome
           </label>
-          <Input
-            id="name"
-            value={value}
-            maxLength={MAX_NAME_LENGTH}
-            onChange={(e) => setValue(e.target.value)}
-            autoComplete="nickname"
-            aria-invalid={error ? true : undefined}
-          />
+          <div className="relative">
+            <User
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+            />
+            <Input
+              id="name"
+              value={value}
+              maxLength={MAX_NAME_LENGTH}
+              onChange={(e) => setValue(e.target.value)}
+              autoComplete="nickname"
+              placeholder="Digite seu nome…"
+              aria-invalid={error ? true : undefined}
+              className="pl-9"
+            />
+          </div>
           {error && (
             <p role="alert" className="text-sm text-destructive">
               {error}
             </p>
           )}
-          <Button type="submit">Continuar</Button>
+          <Button type="submit">
+            Continuar
+            <ArrowRight aria-hidden="true" className="size-4" />
+          </Button>
         </form>
       </CardContent>
     </Card>

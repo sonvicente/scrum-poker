@@ -22,4 +22,10 @@ describe('NameForm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Continuar' }));
     expect(onSubmit).toHaveBeenCalledWith('Ana');
   });
+
+  it('says why the name is asked and offers a placeholder', () => {
+    render(<NameForm onSubmit={vi.fn()} />);
+    expect(screen.getByText('Seu nome aparecerá para a equipe durante as votações.')).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('Digite seu nome…')).toBe(screen.getByLabelText('Seu nome'));
+  });
 });

@@ -1,22 +1,51 @@
-import { User } from 'lucide-react';
+import { Check, User, WifiOff } from 'lucide-react';
 import type { ParticipantView } from '@scrum-poker/shared';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 
-function status(p: ParticipantView, revealed: boolean): string {
-  if (revealed) return p.vote ?? '—';
-  return p.hasVoted ? 'votou' : 'pensando';
+type TileState = 'voted' | 'thinking' | 'offline' | 'revealed' | 'none';
+
+function tileState(p: ParticipantView, revealed: boolean): TileState {
+  if (revealed) return p.vote !== null ? 'revealed' : 'none';
+  if (!p.connected) return 'offline';
+  return p.hasVoted ? 'voted' : 'thinking';
 }
 
-// A vote looks like a small white card; "no vote yet" is an empty dashed slot.
-function voteCardClass(p: ParticipantView, revealed: boolean): string {
-  const hasCard = revealed ? p.vote !== null : p.hasVoted;
-  return cn(
-    'flex h-14 min-w-12 items-center justify-center rounded-lg border px-2 text-center transition-colors duration-300',
-    hasCard
-      ? 'border-primary/25 bg-card text-foreground shadow-chip'
-      : 'border-dashed border-input bg-transparent text-muted-foreground',
-    revealed ? 'font-mono text-lg font-semibold' : 'text-xs font-medium',
+// The words stay in the page for screen readers; the tile itself speaks in shapes:
+// three dots while thinking, a check once voted, a crossed-out signal when offline.
+function srText(p: ParticipantView, state: TileState): string {
+  if (state === 'revealed') return p.vote ?? '—';
+  if (state === 'none') return '—';
+  if (state === 'offline') return 'desconectado';
+  return state === 'voted' ? 'votou' : 'pensando';
+}
+
+const TILE_BASE =
+  'flex h-14 min-w-12 items-center justify-center rounded-lg border px-2 text-center transition-colors duration-300';
+const TILE_CLASS: Record<TileState, string> = {
+  voted: 'border-primary/25 bg-accent text-accent-foreground',
+  thinking: 'border-dashed border-input bg-transparent',
+  offline: 'border-dashed border-input bg-transparent text-muted-foreground',
+  revealed: 'border-primary/25 bg-card font-mono text-lg font-semibold text-foreground shadow-chip',
+  none: 'border-dashed border-input bg-transparent text-muted-foreground',
+};
+
+function VoteTile({ p, revealed }: { p: ParticipantView; revealed: boolean }) {
+  const state = tileState(p, revealed);
+  const text = srText(p, state);
+  return (
+    <span data-state={state} className={cn(TILE_BASE, TILE_CLASS[state])}>
+      {state === 'voted' && <Check aria-hidden="true" className="size-5" strokeWidth={2.5} />}
+      {state === 'offline' && <WifiOff aria-hidden="true" className="size-5" />}
+      {state === 'thinking' && (
+        <span aria-hidden="true" className="flex gap-1">
+          <span className="size-1.5 rounded-full bg-input" />
+          <span className="size-1.5 rounded-full bg-input" />
+          <span className="size-1.5 rounded-full bg-input" />
+        </span>
+      )}
+      <span className={state === 'revealed' || state === 'none' ? undefined : 'sr-only'}>{text}</span>
+    </span>
   );
 }
 
@@ -51,10 +80,7 @@ export function ParticipantList({
                 </span>
                 <span className="truncate font-medium">{p.name}</span>
               </span>
-              <span className="flex items-center gap-2">
-                {!p.connected && <span className="text-xs text-muted-foreground">desconectado</span>}
-                <span className={voteCardClass(p, revealed)}>{status(p, revealed)}</span>
-              </span>
+              <VoteTile p={p} revealed={revealed} />
             </li>
           ))}
         </ul>

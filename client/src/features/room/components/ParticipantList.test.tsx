@@ -50,4 +50,28 @@ describe('ParticipantList', () => {
     render(<ParticipantList revealed={false} participants={[p({ connected: false })]} />);
     expect(screen.getByText('desconectado')).toBeInTheDocument();
   });
+
+  it('speaks in shapes before the reveal: dots while thinking, a check once voted', () => {
+    const { container } = render(
+      <ParticipantList
+        revealed={false}
+        participants={[p({ id: 'a', name: 'Ana', hasVoted: true }), p({ id: 'b', name: 'Bruno' })]}
+      />,
+    );
+    const voted = container.querySelector('[data-state="voted"]')!;
+    const thinking = container.querySelector('[data-state="thinking"]')!;
+    expect(voted.querySelector('svg')).not.toBeNull();
+    expect(thinking.querySelector('svg')).toBeNull();
+    expect(thinking.querySelectorAll('[aria-hidden="true"] > span')).toHaveLength(3);
+    // The words are still there for screen readers.
+    expect(voted).toHaveTextContent('votou');
+    expect(thinking).toHaveTextContent('pensando');
+  });
+
+  it('shows a crossed-out signal for who is offline', () => {
+    const { container } = render(<ParticipantList revealed={false} participants={[p({ connected: false })]} />);
+    const tile = container.querySelector('[data-state="offline"]')!;
+    expect(tile.querySelector('svg')).not.toBeNull();
+    expect(tile).toHaveTextContent('desconectado');
+  });
 });
