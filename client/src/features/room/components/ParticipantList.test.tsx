@@ -62,16 +62,41 @@ describe('ParticipantList', () => {
     const thinking = container.querySelector('[data-state="thinking"]')!;
     expect(voted.querySelector('svg')).not.toBeNull();
     expect(thinking.querySelector('svg')).toBeNull();
-    expect(thinking.querySelectorAll('[aria-hidden="true"] > span')).toHaveLength(3);
+    expect(thinking.querySelectorAll('.rounded-full')).toHaveLength(3);
     // The words are still there for screen readers.
     expect(voted).toHaveTextContent('votou');
     expect(thinking).toHaveTextContent('pensando');
   });
 
-  it('shows a crossed-out signal for who is offline', () => {
-    const { container } = render(<ParticipantList revealed={false} participants={[p({ connected: false })]} />);
-    const tile = container.querySelector('[data-state="offline"]')!;
-    expect(tile.querySelector('svg')).not.toBeNull();
-    expect(tile).toHaveTextContent('desconectado');
+  it('shows presence in the icon square and keeps the vote state in the tile', () => {
+    const { container } = render(
+      <ParticipantList revealed={false} participants={[p({ connected: false, hasVoted: true })]} />,
+    );
+    const icon = container.querySelector('[data-presence="offline"]')!;
+    expect(icon.querySelector('svg')).not.toBeNull();
+    expect(icon).toHaveTextContent('desconectado');
+    // A person who voted and dropped still shows the check: the vote is kept for a while.
+    expect(container.querySelector('[data-state="voted"]')).not.toBeNull();
+  });
+
+  it('marks who you are and shows the hover text of each state', () => {
+    const { container } = render(
+      <ParticipantList
+        revealed={false}
+        participants={[
+          p({ id: 'a', name: 'Ana', isMe: true, hasVoted: true }),
+          p({ id: 'b', name: 'Bruno' }),
+          p({ id: 'c', name: 'Carla', connected: false }),
+        ]}
+      />,
+    );
+    expect(screen.getAllByText('(você)')).toHaveLength(1);
+    expect(screen.getByText('Ana')).toBeInTheDocument();
+    expect(container.querySelector('[title="Votou"]')).not.toBeNull();
+    expect(container.querySelector('[title="Pensando"]')).not.toBeNull();
+    expect(container.querySelector('[title^="Desconectado."]')).toHaveAttribute(
+      'title',
+      expect.stringContaining('2 minutos'),
+    );
   });
 });
