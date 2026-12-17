@@ -107,11 +107,11 @@ function RoomScreen({
       </header>
       <Deck selected={view.myVote} disabled={view.revealed} onSelect={cast} />
       <Controls revealed={view.revealed} onReveal={reveal} onReset={reset} />
-      {view.revealed && <Result participants={view.participants} />}
       <ParticipantList
         participants={view.participants}
         revealed={view.revealed}
       />
+      {view.revealed && <Result participants={view.participants} />}
     </main>
   );
 }
