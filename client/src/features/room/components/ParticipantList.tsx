@@ -7,6 +7,16 @@ function status(p: ParticipantView, revealed: boolean): string {
   return p.hasVoted ? 'votou' : 'pensando';
 }
 
+// A vote looks like a small white card; "no vote yet" is an empty dashed slot.
+function voteCardClass(p: ParticipantView, revealed: boolean): string {
+  const hasCard = revealed ? p.vote !== null : p.hasVoted;
+  return cn(
+    'flex h-14 min-w-10 items-center justify-center rounded-lg border px-2 text-center',
+    hasCard ? 'bg-white text-foreground shadow-sm' : 'border-dashed bg-transparent text-muted-foreground',
+    revealed ? 'text-lg font-bold' : 'text-xs font-medium',
+  );
+}
+
 export function ParticipantList({
   participants,
   revealed,
@@ -29,14 +39,7 @@ export function ParticipantList({
               <span className="truncate font-medium">{p.name}</span>
               <span className="flex items-center gap-2">
                 {!p.connected && <span className="text-xs text-muted-foreground">desconectado</span>}
-                <span
-                  className={cn(
-                    'rounded-md px-2 py-0.5 text-xs',
-                    revealed ? 'bg-primary text-primary-foreground font-semibold' : 'bg-muted',
-                  )}
-                >
-                  {status(p, revealed)}
-                </span>
+                <span className={voteCardClass(p, revealed)}>{status(p, revealed)}</span>
               </span>
             </li>
           ))}
