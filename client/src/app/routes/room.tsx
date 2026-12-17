@@ -1,7 +1,8 @@
 import { ROOM_TTL_MS } from "@scrum-poker/shared";
 import { toast } from "sonner";
 import { useNavigate, useParams } from "react-router-dom";
-import { BrandMark } from "@/components/brand/BrandMark";
+import smarexLogo from "@/assets/smarex-logo-dino.webp";
+import { LogOut } from "lucide-react";
 import { EntryLayout } from "@/components/layout/EntryLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -159,19 +160,24 @@ function RoomScreen({
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-8 px-4 pt-6 pb-24">
-      <header className="flex flex-col gap-4">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <BrandMark className="size-7 text-primary" />
-            <h1 className="text-lg font-semibold tracking-tight">Scrum Poker</h1>
-          </div>
-          <Button variant="ghost" size="sm" onClick={exit}>
+      <header className="flex flex-col gap-5">
+        <div className="flex items-start justify-between gap-3">
+          <img
+            src={smarexLogo}
+            width={240}
+            height={80}
+            alt="SMAREX Scrum Poker"
+            className="-ml-6 h-16 w-auto"
+          />
+          <Button variant="outline" size="sm" onClick={exit}>
             Sair
+            <LogOut aria-hidden="true" />
           </Button>
         </div>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <h1 className="sr-only">Scrum Poker</h1>
+        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
           <span className="text-sm text-muted-foreground">Sala</span>
-          <span className="font-mono text-xl font-semibold tracking-[0.18em]">
+          <span className="font-mono text-2xl font-semibold tracking-[0.18em]">
             {view.code}
           </span>
           <Button variant="outline" size="sm" onClick={copyLink}>

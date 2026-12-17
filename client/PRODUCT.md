@@ -44,7 +44,7 @@ O sigilo do voto é real, não uma regra de tela: antes da revelação, o valor 
 
 - O nome do produto na interface é **Scrum Poker**.
 - O título da aba do navegador é **"SMAREX - Scrum Poker"** (decisão do dono, 2026-12-17). Não mudar nem explicar o que é SMAREX.
-- Toda tela fora da sala de votação (landing, formulário de nome, erros de sala) mostra o mesmo texto de apresentação: "Cada um escolhe sua carta em segredo. Quando todos votaram, o time revela junto e vê onde as estimativas divergem." Ele vive em `EntryLayout`.
+- Toda tela fora da sala de votação (landing, formulário de nome, erros de sala) mostra a carta ilustrada SMAREX (`client/src/assets/smarex.webp`) no lugar da marca e do texto. O `h1` "Scrum Poker" e o texto "Cada um escolhe sua carta em segredo. Quando todos votaram, o time revela junto e vê onde as estimativas divergem." continuam no DOM só para leitores de tela. Tudo vive em `EntryLayout`.
 - A interface é em **português do Brasil**.
 - Entrar sem cadastro, só com nome e código ou link da sala, é parte do produto.
 

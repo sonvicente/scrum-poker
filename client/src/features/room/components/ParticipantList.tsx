@@ -1,3 +1,4 @@
+import { User } from 'lucide-react';
 import type { ParticipantView } from '@scrum-poker/shared';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
@@ -44,9 +45,9 @@ export function ParticipantList({
               <span className="flex min-w-0 items-center gap-3">
                 <span
                   aria-hidden="true"
-                  className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-accent text-sm font-semibold text-accent-foreground"
+                  className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-accent text-accent-foreground"
                 >
-                  {Array.from(p.name.trim())[0]?.toUpperCase()}
+                  <User className="size-5" />
                 </span>
                 <span className="truncate font-medium">{p.name}</span>
               </span>
