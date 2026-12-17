@@ -9,15 +9,15 @@ export function Result({ participants }: { participants: ParticipantView[] }) {
 
   return (
     <Card>
-      <CardContent className="flex flex-col gap-3 pt-6">
-        <div className="flex items-baseline gap-2">
+      <CardContent className="rise-in flex flex-col gap-4 pt-6">
+        <div className="flex items-baseline gap-3">
           <span className="text-sm text-muted-foreground">Média</span>
-          <span data-testid="average" className="text-3xl font-bold">
+          <span data-testid="average" className="text-5xl font-semibold tracking-tight">
             {average === null ? '—' : average.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}
           </span>
         </div>
         {divergent && (
-          <p role="status" className="rounded-md bg-amber-100 px-3 py-2 text-sm text-amber-900">
+          <p role="status" className="rounded-lg bg-warning px-3 py-2 text-sm font-medium text-warning-foreground">
             Votos divergentes — conversem
           </p>
         )}

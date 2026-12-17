@@ -10,7 +10,7 @@ export function Controls({
   onReset: () => void;
 }) {
   return (
-    <div className="flex justify-center gap-3">
+    <div className="flex flex-wrap justify-center gap-3">
       <Button size="lg" onClick={onReveal} disabled={revealed}>
         Revelar
       </Button>
