@@ -13,7 +13,7 @@ function voteCardClass(p: ParticipantView, revealed: boolean): string {
   return cn(
     'flex h-14 min-w-12 items-center justify-center rounded-lg border px-2 text-center transition-colors duration-300',
     hasCard
-      ? 'border-primary/25 bg-card text-foreground shadow-card'
+      ? 'border-primary/25 bg-card text-foreground shadow-chip'
       : 'border-dashed border-input bg-transparent text-muted-foreground',
     revealed ? 'font-mono text-lg font-semibold' : 'text-xs font-medium',
   );

@@ -1,8 +1,8 @@
-import { useState, type FormEvent } from 'react';
-import { MAX_NAME_LENGTH, nameSchema } from '@scrum-poker/shared';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
+import { useState, type FormEvent } from "react";
+import { MAX_NAME_LENGTH, nameSchema } from "@scrum-poker/shared";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 
 export function NameForm({
   onSubmit,
@@ -15,14 +15,14 @@ export function NameForm({
   /** Replaces the "Como você se chama?" line, e.g. to explain why the name was refused. */
   notice?: string;
 }) {
-  const [value, setValue] = useState('');
+  const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
     const parsed = nameSchema.safeParse(value);
     if (!parsed.success) {
-      setError('Digite seu nome');
+      setError("Digite seu nome");
       return;
     }
     setError(null);
@@ -35,7 +35,7 @@ export function NameForm({
         {roomCode ? (
           <>
             <CardTitle>
-              Entrar na sala{' '}
+              Entrar na sala{" "}
               <span className="font-mono tracking-[0.14em]">{roomCode}</span>
             </CardTitle>
             {notice ? (
@@ -43,7 +43,9 @@ export function NameForm({
                 {notice}
               </p>
             ) : (
-              <p className="text-sm text-muted-foreground">Como você se chama?</p>
+              <p className="text-sm text-muted-foreground">
+                Como você se chama?
+              </p>
             )}
           </>
         ) : (

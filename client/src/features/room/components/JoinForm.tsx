@@ -1,7 +1,7 @@
-import { useState, type FormEvent, type ReactNode } from 'react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
+import { useState, type FormEvent, type ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 
 export function JoinForm({
   onJoin,
@@ -12,14 +12,14 @@ export function JoinForm({
   onCreate: () => void;
   greeting?: ReactNode;
 }) {
-  const [value, setValue] = useState('');
+  const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
     const code = value.trim().toUpperCase();
     if (!code) {
-      setError('Digite o código da sala');
+      setError("Digite o código da sala");
       return;
     }
     setError(null);
@@ -30,7 +30,7 @@ export function JoinForm({
     <Card className="rise-in w-full max-w-sm">
       {greeting}
       <CardHeader className="pt-7">
-        <CardTitle>Entrar numa sala</CardTitle>
+        <CardTitle>Entrar em uma sala</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <form onSubmit={handleSubmit} className="flex flex-col gap-3">

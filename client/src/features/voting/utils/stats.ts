@@ -4,6 +4,8 @@ export type Stats = { average: number | null; divergent: boolean };
 
 const NON_NUMERIC: readonly Card[] = ['?', '☕'];
 
+export const isNumericCard = (card: Card): boolean => !NON_NUMERIC.includes(card);
+
 export function computeStats(votes: Card[]): Stats {
   const numeric = votes.filter((card) => !NON_NUMERIC.includes(card));
   if (numeric.length === 0) return { average: null, divergent: false };

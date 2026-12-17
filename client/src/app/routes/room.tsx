@@ -1,7 +1,10 @@
 import { ROOM_TTL_MS } from "@scrum-poker/shared";
 import { toast } from "sonner";
 import { useNavigate, useParams } from "react-router-dom";
+import { BrandMark } from "@/components/brand/BrandMark";
+import { EntryLayout } from "@/components/layout/EntryLayout";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ERROR_MESSAGES } from "@/lib/error-messages";
 import { RoomProvider, useRoomState } from "@/stores/room";
 import { NameForm } from "@/features/identity/components/NameForm";
@@ -12,6 +15,7 @@ import {
 import { createRoom } from "@/features/room/api/createRoom";
 import { ConnectionBanner } from "@/features/room/components/ConnectionBanner";
 import { ParticipantList } from "@/features/room/components/ParticipantList";
+import { RoomAnnouncer } from "@/features/room/components/RoomAnnouncer";
 import { Controls } from "@/features/voting/components/Controls";
 import { Deck } from "@/features/voting/components/Deck";
 import { Result } from "@/features/voting/components/Result";
@@ -24,9 +28,9 @@ export function RoomRoute() {
 
   if (!identity) {
     return (
-      <main className="flex min-h-dvh items-center justify-center p-4">
+      <EntryLayout>
         <NameForm onSubmit={setName} roomCode={code} />
-      </main>
+      </EntryLayout>
     );
   }
 
@@ -38,6 +42,9 @@ export function RoomRoute() {
 }
 
 const EMPTY_ROOM_HOURS = ROOM_TTL_MS / 3_600_000;
+
+// Errors where trying the same room again can work; for the others the room is gone or closed to you.
+const RETRYABLE: ReadonlyArray<string> = ["SERVER_BUSY", "RATE_LIMITED", "ROOM_FULL"];
 
 function RoomScreen({
   code,
@@ -74,37 +81,43 @@ function RoomScreen({
 
   if (status === "error" && error === "NAME_TAKEN") {
     return (
-      <main className="flex min-h-dvh items-center justify-center p-4">
+      <EntryLayout>
         <NameForm
           onSubmit={onRename}
           roomCode={code}
           notice={`Já existe alguém chamado ${identity.name} nesta sala. Escolha outro nome.`}
         />
-      </main>
+      </EntryLayout>
     );
   }
 
   if (status === "error") {
+    const retryable = error !== null && RETRYABLE.includes(error);
     return (
-      <main className="mx-auto flex min-h-dvh max-w-sm flex-col items-center justify-center gap-4 p-4 text-center">
-        <div className="flex flex-col gap-2">
-          <p className="text-lg font-semibold">
-            {ERROR_MESSAGES[error ?? "INVALID_PAYLOAD"]}
-          </p>
-          {error === "ROOM_NOT_FOUND" && (
-            <p className="text-sm text-muted-foreground">
-              O código {code} não existe ou a sala ficou {EMPTY_ROOM_HOURS} horas
-              vazia. Confira o código com quem te convidou.
-            </p>
-          )}
-        </div>
-        <div className="flex gap-2">
-          <Button onClick={startNewRoom}>Criar nova sala</Button>
-          <Button variant="outline" onClick={() => navigate("/")}>
-            Voltar ao início
-          </Button>
-        </div>
-      </main>
+      <EntryLayout>
+        <Card className="rise-in w-full max-w-sm">
+          <CardHeader>
+            <CardTitle>{ERROR_MESSAGES[error ?? "INVALID_PAYLOAD"]}</CardTitle>
+            {error === "ROOM_NOT_FOUND" && (
+              <p className="text-sm text-muted-foreground">
+                O código {code} não existe ou a sala ficou {EMPTY_ROOM_HOURS} horas
+                vazia. Confira o código com quem te convidou.
+              </p>
+            )}
+          </CardHeader>
+          <CardContent className="flex flex-wrap gap-2">
+            {retryable && (
+              <Button onClick={() => window.location.reload()}>Tentar de novo</Button>
+            )}
+            <Button variant={retryable ? "outline" : "default"} onClick={startNewRoom}>
+              Criar nova sala
+            </Button>
+            <Button variant="outline" onClick={() => navigate("/")}>
+              Voltar ao início
+            </Button>
+          </CardContent>
+        </Card>
+      </EntryLayout>
     );
   }
 
@@ -129,35 +142,60 @@ function RoomScreen({
     );
   }
 
+  const voted = view.participants.filter((p) => p.hasVoted).length;
+  const total = view.participants.length;
+  const controls = (
+    <Controls
+      revealed={view.revealed}
+      onReveal={reveal}
+      onReset={reset}
+      voted={voted}
+      total={total}
+    />
+  );
+  const participants = (
+    <ParticipantList participants={view.participants} revealed={view.revealed} />
+  );
+
   return (
-    <main className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-8 px-4 pt-8 pb-24">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-xs font-medium text-muted-foreground">Código da sala</p>
-          <div className="flex items-center gap-3">
-            <p className="font-mono text-3xl font-semibold tracking-[0.2em]">
-              {view.code}
-            </p>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={copyLink}
-            >
-              Copiar link
-            </Button>
+    <main className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-8 px-4 pt-6 pb-24">
+      <header className="flex flex-col gap-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <BrandMark className="size-7 text-primary" />
+            <h1 className="text-lg font-semibold tracking-tight">Scrum Poker</h1>
           </div>
+          <Button variant="ghost" size="sm" onClick={exit}>
+            Sair
+          </Button>
         </div>
-        <Button variant="ghost" size="sm" onClick={exit}>
-          Sair
-        </Button>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <span className="text-sm text-muted-foreground">Sala</span>
+          <span className="font-mono text-xl font-semibold tracking-[0.18em]">
+            {view.code}
+          </span>
+          <Button variant="outline" size="sm" onClick={copyLink}>
+            Copiar link
+          </Button>
+        </div>
       </header>
-      <Deck selected={view.myVote} disabled={view.revealed} onSelect={cast} />
-      <Controls revealed={view.revealed} onReveal={reveal} onReset={reset} />
-      {view.revealed && <Result participants={view.participants} />}
-      <ParticipantList
-        participants={view.participants}
-        revealed={view.revealed}
-      />
+
+      {view.revealed ? (
+        <>
+          <Result participants={view.participants} />
+          {controls}
+          <Deck selected={view.myVote} disabled compact onSelect={cast} />
+          {participants}
+        </>
+      ) : (
+        <>
+          <Deck selected={view.myVote} disabled={false} onSelect={cast} />
+          {controls}
+          {participants}
+        </>
+      )}
+
+      <RoomAnnouncer participants={view.participants} revealed={view.revealed} />
       <ConnectionBanner online={online} reconnected={reconnected} />
     </main>
   );

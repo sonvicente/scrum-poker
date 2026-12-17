@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { ParticipantView } from '@scrum-poker/shared';
 import { Result } from './Result';
@@ -40,5 +40,34 @@ describe('Result', () => {
   it('does not show "Sem voto" when everybody voted', () => {
     render(<Result participants={[p('Ana', '5'), p('Bruno', '5')]} />);
     expect(screen.queryByText('Sem voto')).not.toBeInTheDocument();
+  });
+
+  it('groups the votes by value and tags the lowest and highest when they diverge', () => {
+    render(
+      <Result participants={[p('Ana', '3'), p('Bruno', '8'), p('Carla', '8'), p('Diego', '13')]} />,
+    );
+    const columns = screen.getByRole('list', { name: 'Votos por valor' });
+    expect(within(columns).getByText('menor')).toBeInTheDocument();
+    expect(within(columns).getByText('maior')).toBeInTheDocument();
+    expect(within(columns).getByText('Ana')).toBeInTheDocument();
+    expect(within(columns).getByText('Diego')).toBeInTheDocument();
+    expect(within(columns).getByText('Bruno')).toBeInTheDocument();
+  });
+
+  it('does not tag anyone when the votes are close', () => {
+    render(<Result participants={[p('Ana', '5'), p('Bruno', '8')]} />);
+    expect(screen.queryByText('menor')).not.toBeInTheDocument();
+    expect(screen.queryByText('maior')).not.toBeInTheDocument();
+  });
+
+  it('says so when everybody voted the same', () => {
+    render(<Result participants={[p('Ana', '5'), p('Bruno', '5')]} />);
+    expect(screen.getByText('Todos votaram igual')).toBeInTheDocument();
+    expect(screen.queryByText(/Votos divergentes/)).not.toBeInTheDocument();
+  });
+
+  it('does not call a single vote unanimous', () => {
+    render(<Result participants={[p('Ana', '5'), p('Bruno', null)]} />);
+    expect(screen.queryByText('Todos votaram igual')).not.toBeInTheDocument();
   });
 });
