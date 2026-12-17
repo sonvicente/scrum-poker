@@ -20,7 +20,7 @@ export function Deck({
           aria-pressed={selected === card}
           onClick={() => onSelect(card)}
           className={cn(
-            'flex h-24 w-16 items-center justify-center rounded-xl border-2 bg-card text-2xl font-bold shadow-sm transition',
+            'flex h-25 w-17 cursor-pointer items-center justify-center rounded-xl border-2 bg-card text-2xl font-bold shadow-sm transition',
             'hover:-translate-y-1 hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
             'disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0',
             selected === card && '-translate-y-2 border-primary bg-primary text-primary-foreground',
