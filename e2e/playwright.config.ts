@@ -8,10 +8,11 @@ export default defineConfig({
   use: { baseURL: 'http://localhost:4010', trace: 'retain-on-failure' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: 'node server/dist/main.js',
-    cwd: '..',
-    env: { PORT: '4010' },
+    // The Cloudflare Vite plugin runs the Worker, the Durable Object and the client together.
+    command: 'npx cf dev -- --port 4010 --host localhost --strictPort',
+    cwd: '../client',
     url: 'http://localhost:4010/healthz',
     reuseExistingServer: false,
+    timeout: 120_000,
   },
 });

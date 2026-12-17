@@ -1,4 +1,12 @@
-import { isCard, nameSchema, type Card, type ErrorCode } from '@scrum-poker/shared';
+import {
+  GRACE_MS,
+  isCard,
+  MAX_PARTICIPANTS,
+  nameSchema,
+  ROOM_TTL_MS,
+  type Card,
+  type ErrorCode,
+} from '@scrum-poker/shared';
 
 export type Participant = {
   clientId: string;
@@ -18,9 +26,7 @@ export type Room = {
 export type DomainResult<T> = { ok: true; value: T } | { ok: false; error: ErrorCode };
 
 export const MAX_NAME = 30;
-export const MAX_PARTICIPANTS = 20;
-export const GRACE_MS = 120_000;
-export const ROOM_TTL_MS = 7_200_000;
+export { GRACE_MS, MAX_PARTICIPANTS, ROOM_TTL_MS };
 
 export function hasConnected(room: Room): boolean {
   return room.participants.some((p) => p.connected);

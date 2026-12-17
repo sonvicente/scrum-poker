@@ -25,4 +25,21 @@ describe('Deck', () => {
     await userEvent.click(screen.getByRole('button', { name: '13' }));
     expect(onSelect).not.toHaveBeenCalled();
   });
+
+  it('keys 1-9 pick the cards in order', async () => {
+    const onSelect = vi.fn();
+    render(<Deck selected={null} disabled={false} onSelect={onSelect} />);
+    await userEvent.keyboard('4');
+    await userEvent.keyboard('9');
+    expect(onSelect).toHaveBeenNthCalledWith(1, '5');
+    expect(onSelect).toHaveBeenNthCalledWith(2, '☕');
+  });
+
+  it('keys do nothing once the votes are revealed', async () => {
+    const onSelect = vi.fn();
+    render(<Deck selected="5" disabled compact onSelect={onSelect} />);
+    await userEvent.keyboard('1');
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: '5' })).toHaveAttribute('aria-pressed', 'true');
+  });
 });

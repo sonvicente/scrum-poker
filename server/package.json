@@ -4,23 +4,15 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "tsx watch src/main.ts",
-    "build": "tsup",
-    "start": "node dist/main.js",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@scrum-poker/shared": "*",
-    "express": "^5.3.0",
-    "socket.io": "^4.8.4"
+    "@scrum-poker/shared": "*"
   },
   "devDependencies": {
-    "@types/express": "^5.0.6",
+    "@cloudflare/workers-types": "^5.20261216.1",
     "@types/node": "^26.6.12",
-    "socket.io-client": "^4.8.4",
-    "tsup": "^8.5.1",
-    "tsx": "^4.23.16",
     "typescript": "~5.9",
     "vitest": "^4.1.12"
   }

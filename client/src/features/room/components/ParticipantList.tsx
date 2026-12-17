@@ -1,3 +1,4 @@
+import { User } from 'lucide-react';
 import type { ParticipantView } from '@scrum-poker/shared';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
@@ -11,9 +12,11 @@ function status(p: ParticipantView, revealed: boolean): string {
 function voteCardClass(p: ParticipantView, revealed: boolean): string {
   const hasCard = revealed ? p.vote !== null : p.hasVoted;
   return cn(
-    'flex h-14 min-w-10 items-center justify-center rounded-lg border px-2 text-center',
-    hasCard ? 'bg-white text-foreground shadow-sm' : 'border-dashed bg-transparent text-muted-foreground',
-    revealed ? 'text-lg font-bold' : 'text-xs font-medium',
+    'flex h-14 min-w-12 items-center justify-center rounded-lg border px-2 text-center transition-colors duration-300',
+    hasCard
+      ? 'border-primary/25 bg-card text-foreground shadow-chip'
+      : 'border-dashed border-input bg-transparent text-muted-foreground',
+    revealed ? 'font-mono text-lg font-semibold' : 'text-xs font-medium',
   );
 }
 
@@ -30,13 +33,24 @@ export function ParticipantList({
         <CardTitle>Participantes ({participants.length})</CardTitle>
       </CardHeader>
       <CardContent>
-        <ul aria-label="Participantes" className="flex flex-col gap-2">
+        <ul aria-label="Participantes" className="flex flex-col divide-y divide-border/70">
           {participants.map((p) => (
             <li
               key={p.id}
-              className={cn('flex items-center justify-between gap-3 text-sm', !p.connected && 'opacity-60')}
+              className={cn(
+                'flex items-center justify-between gap-3 py-2.5 text-sm first:pt-0 last:pb-0',
+                !p.connected && 'opacity-60',
+              )}
             >
-              <span className="truncate font-medium">{p.name}</span>
+              <span className="flex min-w-0 items-center gap-3">
+                <span
+                  aria-hidden="true"
+                  className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-accent text-accent-foreground"
+                >
+                  <User className="size-5" />
+                </span>
+                <span className="truncate font-medium">{p.name}</span>
+              </span>
               <span className="flex items-center gap-2">
                 {!p.connected && <span className="text-xs text-muted-foreground">desconectado</span>}
                 <span className={voteCardClass(p, revealed)}>{status(p, revealed)}</span>

@@ -20,3 +20,18 @@ export interface ServerToClientEvents {
   'room:state': (view: RoomView) => void;
   'room:error': (error: ErrorCode) => void;
 }
+
+// Wire format over a plain WebSocket (one JSON text frame per message).
+// Requests that need an answer carry a numeric `id`; the server replies with an `ack` frame.
+export type ClientMessage =
+  | { t: 'room:create'; id: number; payload: { clientId: string; name: string } }
+  | { t: 'room:join'; id: number; payload: { code: string; clientId: string; name: string } }
+  | { t: 'vote:cast'; payload: { card: Card } }
+  | { t: 'vote:reveal' }
+  | { t: 'vote:reset' }
+  | { t: 'room:leave' };
+
+export type ServerMessage =
+  | { t: 'room:state'; view: RoomView }
+  | { t: 'room:error'; error: ErrorCode }
+  | { t: 'ack'; id: number; result: Result<unknown> };

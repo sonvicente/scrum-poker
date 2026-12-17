@@ -1,17 +1,25 @@
-import { useState, type FormEvent } from 'react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
+import { useState, type FormEvent, type ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 
-export function JoinForm({ onJoin, onCreate }: { onJoin: (code: string) => void; onCreate: () => void }) {
-  const [value, setValue] = useState('');
+export function JoinForm({
+  onJoin,
+  onCreate,
+  greeting,
+}: {
+  onJoin: (code: string) => void;
+  onCreate: () => void;
+  greeting?: ReactNode;
+}) {
+  const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
     const code = value.trim().toUpperCase();
     if (!code) {
-      setError('Digite o código da sala');
+      setError("Digite o código da sala");
       return;
     }
     setError(null);
@@ -19,9 +27,10 @@ export function JoinForm({ onJoin, onCreate }: { onJoin: (code: string) => void;
   }
 
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader>
-        <CardTitle>Entrar numa sala</CardTitle>
+    <Card className="rise-in w-full max-w-sm">
+      {greeting}
+      <CardHeader className="pt-7">
+        <CardTitle>Entrar em uma sala</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <form onSubmit={handleSubmit} className="flex flex-col gap-3">
@@ -34,9 +43,11 @@ export function JoinForm({ onJoin, onCreate }: { onJoin: (code: string) => void;
             onChange={(e) => setValue(e.target.value)}
             autoCapitalize="characters"
             autoComplete="off"
+            aria-invalid={error ? true : undefined}
+            className="font-mono uppercase tracking-widest"
           />
           {error && (
-            <p role="alert" className="text-sm text-red-600">
+            <p role="alert" className="text-sm text-destructive">
               {error}
             </p>
           )}
