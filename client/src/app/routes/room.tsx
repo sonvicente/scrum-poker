@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { ROOM_TTL_MS } from "@scrum-poker/shared";
 import { toast } from "sonner";
 import { useNavigate, useParams } from "react-router-dom";
@@ -95,8 +96,8 @@ function RoomScreen({
     const retryable = error !== null && RETRYABLE.includes(error);
     return (
       <EntryLayout>
-        <Card className="rise-in w-full max-w-sm">
-          <CardHeader>
+        <Card className="rise-in flex w-full max-w-sm flex-col justify-center">
+          <CardHeader className="text-center">
             <CardTitle>{ERROR_MESSAGES[error ?? "INVALID_PAYLOAD"]}</CardTitle>
             {error === "ROOM_NOT_FOUND" && (
               <p className="text-sm text-muted-foreground">
@@ -105,7 +106,7 @@ function RoomScreen({
               </p>
             )}
           </CardHeader>
-          <CardContent className="flex flex-wrap gap-2">
+          <CardContent className="flex flex-wrap justify-center gap-2">
             {retryable && (
               <Button onClick={() => window.location.reload()}>Tentar de novo</Button>
             )}
@@ -123,17 +124,19 @@ function RoomScreen({
 
   if (status === "connecting" || !view) {
     return (
-      <main className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-8 px-4 pt-6 pb-24">
-        <RoomHeader onExit={exit} />
-        <div role="status" aria-live="polite" className="flex flex-col gap-8">
-          <div className="grid grid-cols-5 gap-2 sm:grid-cols-9 sm:gap-3">
-            {Array.from({ length: 9 }, (_, i) => (
-              <div key={i} className="aspect-[2/3] animate-pulse rounded-xl bg-input/50" />
-            ))}
+      <RoomBackdrop>
+        <main className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-8 px-4 pt-6 pb-24">
+          <RoomHeader onExit={exit} />
+          <div role="status" aria-live="polite" className="flex flex-col gap-8">
+            <div className="grid grid-cols-5 gap-2 sm:grid-cols-9 sm:gap-3">
+              {Array.from({ length: 9 }, (_, i) => (
+                <div key={i} className="aspect-[2/3] animate-pulse rounded-xl bg-input/50" />
+              ))}
+            </div>
+            <p className="text-center text-sm text-muted-foreground">Conectando…</p>
           </div>
-          <p className="text-center text-sm text-muted-foreground">Conectando…</p>
-        </div>
-      </main>
+        </main>
+      </RoomBackdrop>
     );
   }
 
@@ -153,26 +156,33 @@ function RoomScreen({
   );
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-8 px-4 pt-6 pb-24">
-      <RoomHeader code={view.code} onExit={exit} onCopyLink={copyLink} />
+    <RoomBackdrop>
+      <main className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-8 px-4 pt-6 pb-24">
+        <RoomHeader code={view.code} onExit={exit} onCopyLink={copyLink} />
 
-      {view.revealed ? (
-        <>
-          <Result participants={view.participants} />
-          {controls}
-          <Deck selected={view.myVote} disabled compact onSelect={cast} />
-          {participants}
-        </>
-      ) : (
-        <>
-          <Deck selected={view.myVote} disabled={false} onSelect={cast} />
-          {controls}
-          {participants}
-        </>
-      )}
+        {view.revealed ? (
+          <>
+            <Result participants={view.participants} />
+            {controls}
+            <Deck selected={view.myVote} disabled compact onSelect={cast} />
+            {participants}
+          </>
+        ) : (
+          <>
+            <Deck selected={view.myVote} disabled={false} onSelect={cast} />
+            {controls}
+            {participants}
+          </>
+        )}
 
-      <RoomAnnouncer participants={view.participants} revealed={view.revealed} />
-      <ConnectionBanner online={online} reconnected={reconnected} />
-    </main>
+        <RoomAnnouncer participants={view.participants} revealed={view.revealed} />
+        <ConnectionBanner online={online} reconnected={reconnected} />
+      </main>
+    </RoomBackdrop>
   );
+}
+
+/** Same sage glow as the entry screens, centered behind the deck, so the room feels like the same place. */
+function RoomBackdrop({ children }: { children: ReactNode }) {
+  return <div className="sage-glow relative isolate [--glow-at:50%_35%]">{children}</div>;
 }
