@@ -10,11 +10,11 @@ export function Controls({
   onReset: () => void;
 }) {
   return (
-    <div className="flex gap-2">
-      <Button onClick={onReveal} disabled={revealed}>
+    <div className="flex justify-center gap-3">
+      <Button size="lg" onClick={onReveal} disabled={revealed}>
         Revelar
       </Button>
-      <Button variant="outline" onClick={onReset}>
+      <Button size="lg" variant="outline" onClick={onReset}>
         Nova votação
       </Button>
     </div>
