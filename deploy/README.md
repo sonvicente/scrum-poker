@@ -1,5 +1,7 @@
 # Publicação na Oracle Cloud (Always Free)
 
+> **Legado:** este roteiro descreve a versão antiga, com servidor Node (Express + Socket.IO) numa VM. O código atual roda na Cloudflare Workers (ver o README da raiz) e **não tem mais** `server/dist/main.js`. Use este guia só se voltar ao commit anterior à branch `feat/cloudflare`.
+
 Passo a passo para colocar o Scrum Poker no ar de graça: uma VM Ubuntu na Oracle, um nome gratuito no DuckDNS e o Caddy emitindo o certificado HTTPS.
 
 > **Importante:** este roteiro foi escrito, mas **não foi executado numa conta Oracle real**. Os limites do plano gratuito e os nomes dos menus mudam, então confira na documentação da Oracle durante o cadastro. O que foi verificado de ponta a ponta é o build de produção rodando localmente (`scripts/smoke.sh`).

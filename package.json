@@ -12,8 +12,9 @@
     "lint": "npm run lint --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test -w shared -w server -w client",
-    "build": "npm run build -w client && npm run build -w server",
-    "test:e2e": "npm run test -w e2e"
+    "build": "npm run build -w client",
+    "test:e2e": "npm run test -w e2e",
+    "deploy": "npm run deploy -w client"
   },
   "devDependencies": {
     "typescript": "~5.9"

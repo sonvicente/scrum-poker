@@ -51,7 +51,7 @@ export function RoomProvider({
     socket.on('room:state', onState);
     socket.on('room:error', onError);
     if (socket.connected) join();
-    else socket.connect();
+    else socket.connect(code);
 
     return () => {
       socket.off('connect', join);
